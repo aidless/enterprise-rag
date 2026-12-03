@@ -135,3 +135,7 @@ python3 eval/run_cases.py --selftest # 反证：篡改首题期望值必须变�
 **数字如何复算**：每题的 `verify` 字段就是复算代码本身——它真调本仓 API 或读 `results/*.json` 现算，`expected` 是实跑值而非文档抄来的值（本文任何数字变了而实现没跟着变，对应题就会红）。`eval/run-report.json` 带每题的 `id/axis/detail` 与 `failed_by_axis` 汇总，重跑 `--save` 即重建。
 
 **失败归因**：`run_cases.py` 失败时按 axis 汇总，形如 `baseline-chunk: 1 条 —— B-01`。对应模块：`baseline-chunk` / `baseline-retrieval` → `baseline/rag_demo.py`（解析/分块/向量化/融合检索）；`payload-contract` → `demo/payload.py` + `demo/build_static.py`（证据包重建）；`results-hybrid` / `results-dense` → `results/*.json` 及其产出者 `hybrid/hybrid_rag.py`、`hybrid/dense_rag.py`；`metamorphic` → `hybrid/metamorphic_test.py`（归一化器与变异算子）；`query-set` → `hybrid/hybrid_rag.py` 的 `EVAL_SET` 与 `config/bline.yaml`。
+
+## 更多
+
+这只是其中一件。其余项目（含每个数字的落盘来源与复现命令）在 [AI Agent 求职作品集](https://wanxiangapp.xyz/portfolio/) 里。
