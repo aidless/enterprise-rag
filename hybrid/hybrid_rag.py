@@ -229,8 +229,12 @@ class HybridRetriever:
         self.idx = Index(self.chunks)
 
     def retrieve(self, q: str, k: int = None) -> List[Dict]:
+        if not str(q).strip():
+            return []
         cfg = dict(self.cfg)
         if k is not None:
+            if k < 0:
+                raise ValueError(f"top_k must be >= 0, got {k}")
             cfg["top_k"] = k
         cos = self.idx.cosine_all(q); bm = self.idx.bm25_all(q)
         norm = lambda a: (a / a.max()) if a.max() > 0 else a
