@@ -2,7 +2,7 @@
 
 层级：full。基线（实测）：
 - 2,251 行 py（`git ls-files '*.py' | xargs wc -l`）
-- `python3 -m pytest -q` → **22 passed in 4.47s**（含本轮新增 3 条）
+- `python3 -m pytest -q` → **19 passed in 7.51s**（2026-12-04 复核；含本轮新增 4 条：top_k/空查询 3 条 + 配置边界 1 条）
 - `python3 bench/bench_retrieval.py` → 8.41 s 跑完；610 文档 / 13,268 块，recall@5 = 10/10，
   p50 8.948 ms、p95 32.565 ms，构建 5.951 s，`tbd_defaults_used=["max_chars","overlap","candidates"]`
 
@@ -31,6 +31,8 @@
 2. **空问题返回 3 条任意块**：`retrieve("")` 与 `retrieve("   ")` 在 BM25/余弦全 0 时仍走 rerank，
    返回 top_k 条无关块。修法：`q.strip()` 为空直接 `[]`；复验 `test_empty_query_returns_nothing`。
 3. 附：`k=0` 返回 `[]`（实测），语义正确，加断言防回退。
+4. **非整数配置位裸崩**（已修）：`config/bline.yaml` 写 `top_k: 3.5` 时 `int("3.5")` 抛裸 ValueError；
+   现回落默认值并记入 `tbd_used`，`tests/test_config_edge.py` 钉住。
 
 已查无命中：语料目录缺失时抛 `SystemExit` 并给出可操作提示（`hybrid_rag.py:222-226`）；
 配置文件缺失回落默认并记录 `tbd_used`；`top_k` 为 `3.5` 时 `int("3.5")` 会崩——**未修**（yaml 里当前只有整数，
@@ -51,5 +53,5 @@
 ## 待办 / 未做
 
 - [ ] 增量索引（构建 5.95 s 的一次性成本，改缓存后需复测）。
-- [ ] `top_k: 3.5` 这类非整数配置的报错文案（当前 `int()` 抛裸 ValueError）。
+- [x] ~~top_k: 3.5 非整数配置~~ → 已回落 TBD + 测试（2026-12-04）。
 - [ ] `dense_rag.py` 与 `hybrid_rag.py` 语料加载重复的合并（需先量过滤口径差异）。
