@@ -40,7 +40,12 @@ def load_config() -> Dict:
         for line in txt.splitlines():
             m = re.match(r"\s*(max_chars|overlap|candidates|w_cos|w_bm25|top_k):\s*([0-9.]+)", line)
             if m:
-                defaults[m.group(1)] = type(defaults[m.group(1)])(m.group(2))
+                try:
+                    defaults[m.group(1)] = type(defaults[m.group(1)])(m.group(2))
+                except ValueError:
+                    # 例：top_k: 3.5 —— 非整数写进 int 位，按 TBD 处理并记录，
+                    # 不让配置错误在启动时炸成裸 traceback。
+                    tbd_used.append(m.group(1))
     except FileNotFoundError:
         pass
     # yaml 里 TBD 的位 → 用默认值并记录
@@ -229,8 +234,12 @@ class HybridRetriever:
         self.idx = Index(self.chunks)
 
     def retrieve(self, q: str, k: int = None) -> List[Dict]:
+        if not str(q).strip():
+            return []
         cfg = dict(self.cfg)
         if k is not None:
+            if k < 0:
+                raise ValueError(f"top_k must be >= 0, got {k}")
             cfg["top_k"] = k
         cos = self.idx.cosine_all(q); bm = self.idx.bm25_all(q)
         norm = lambda a: (a / a.max()) if a.max() > 0 else a
