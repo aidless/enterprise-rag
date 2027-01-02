@@ -21,3 +21,5 @@ jobs:
 # ci-hardening v2-desoft
       - name: Syntax check (compileall, blocking)
         run: python -m compileall -q .
+      - name: Offline evidence check (no model download)
+        run: make check
